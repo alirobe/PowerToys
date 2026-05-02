@@ -64,6 +64,10 @@ namespace Microsoft.PowerToys.Settings.UI.Library
                     EnableLightModeProfile = new BoolProperty(Properties.EnableLightModeProfile.Value),
                     DarkModeProfile = new StringProperty(Properties.DarkModeProfile.Value),
                     LightModeProfile = new StringProperty(Properties.LightModeProfile.Value),
+                    WebcamAmbientLightThreshold = new IntProperty((int)Properties.WebcamAmbientLightThreshold.Value),
+                    WebcamCheckIntervalMinutes = new IntProperty((int)Properties.WebcamCheckIntervalMinutes.Value),
+                    WebcamMaxSwitchesPerHour = new IntProperty((int)Properties.WebcamMaxSwitchesPerHour.Value),
+                    UseWebcamRefinement = new BoolProperty(Properties.UseWebcamRefinement.Value),
                 },
             };
         }
@@ -75,7 +79,33 @@ namespace Microsoft.PowerToys.Settings.UI.Library
 
         public bool UpgradeSettingsConfiguration()
         {
-            return false;
+            bool settingsUpgraded = false;
+
+            if (Properties.WebcamAmbientLightThreshold == null)
+            {
+                Properties.WebcamAmbientLightThreshold = new IntProperty(LightSwitchProperties.DefaultWebcamAmbientLightThreshold);
+                settingsUpgraded = true;
+            }
+
+            if (Properties.WebcamCheckIntervalMinutes == null)
+            {
+                Properties.WebcamCheckIntervalMinutes = new IntProperty(LightSwitchProperties.DefaultWebcamCheckIntervalMinutes);
+                settingsUpgraded = true;
+            }
+
+            if (Properties.WebcamMaxSwitchesPerHour == null)
+            {
+                Properties.WebcamMaxSwitchesPerHour = new IntProperty(LightSwitchProperties.DefaultWebcamMaxSwitchesPerHour);
+                settingsUpgraded = true;
+            }
+
+            if (Properties.UseWebcamRefinement == null)
+            {
+                Properties.UseWebcamRefinement = new BoolProperty(LightSwitchProperties.DefaultUseWebcamRefinement);
+                settingsUpgraded = true;
+            }
+
+            return settingsUpgraded;
         }
     }
 }

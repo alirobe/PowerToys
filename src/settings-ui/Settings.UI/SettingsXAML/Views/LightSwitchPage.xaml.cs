@@ -252,6 +252,20 @@ namespace Microsoft.PowerToys.Settings.UI.Views
                     }
                 }
             }
+
+            if (e.PropertyName == nameof(ViewModel.UseWebcamRefinement) ||
+                e.PropertyName == nameof(ViewModel.ScheduleMode))
+            {
+                UpdateWebcamCardVisibility();
+            }
+        }
+
+        private void UpdateWebcamCardVisibility()
+        {
+            bool visible = ViewModel.ScheduleMode == "SunsetToSunrise" && ViewModel.UseWebcamRefinement;
+            WebcamThresholdCard.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            WebcamCheckIntervalCard.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            WebcamMaxSwitchesPerHourCard.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void LoadSettings(SettingsRepository<GeneralSettings> generalSettingsRepository, SettingsRepository<LightSwitchSettings> moduleSettingsRepository)

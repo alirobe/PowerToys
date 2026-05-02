@@ -446,6 +446,62 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
             }
         }
 
+        public int WebcamAmbientLightThreshold
+        {
+            get => ModuleSettings.Properties.WebcamAmbientLightThreshold.Value;
+            set
+            {
+                if (ModuleSettings.Properties.WebcamAmbientLightThreshold.Value != value)
+                {
+                    ModuleSettings.Properties.WebcamAmbientLightThreshold.Value = value;
+                    NotifyPropertyChanged();
+                }
+            }
+        }
+
+        public int WebcamCheckIntervalMinutes
+        {
+            get => ModuleSettings.Properties.WebcamCheckIntervalMinutes.Value;
+            set
+            {
+                if (ModuleSettings.Properties.WebcamCheckIntervalMinutes.Value != value)
+                {
+                    ModuleSettings.Properties.WebcamCheckIntervalMinutes.Value = value;
+                    NotifyPropertyChanged();
+                }
+            }
+        }
+
+        public int WebcamMaxSwitchesPerHour
+        {
+            get => ModuleSettings.Properties.WebcamMaxSwitchesPerHour.Value;
+            set
+            {
+                if (ModuleSettings.Properties.WebcamMaxSwitchesPerHour.Value != value)
+                {
+                    ModuleSettings.Properties.WebcamMaxSwitchesPerHour.Value = value;
+                    NotifyPropertyChanged();
+                }
+            }
+        }
+
+        public bool UseWebcamRefinement
+        {
+            get => ModuleSettings.Properties.UseWebcamRefinement.Value;
+            set
+            {
+                if (ModuleSettings.Properties.UseWebcamRefinement.Value != value)
+                {
+                    ModuleSettings.Properties.UseWebcamRefinement.Value = value;
+                    NotifyPropertyChanged();
+                    NotifyPropertyChanged(nameof(ShowWebcamRefinementCards));
+                }
+            }
+        }
+
+        public bool ShowWebcamRefinementCards =>
+            ScheduleMode == "SunsetToSunrise" && UseWebcamRefinement;
+
         private SearchLocation? _selectedSearchLocation;
 
         public SearchLocation? SelectedCity
@@ -837,6 +893,10 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
             OnPropertyChanged(nameof(EnableLightModeProfile));
             OnPropertyChanged(nameof(DarkModeProfile));
             OnPropertyChanged(nameof(LightModeProfile));
+            OnPropertyChanged(nameof(WebcamAmbientLightThreshold));
+            OnPropertyChanged(nameof(WebcamCheckIntervalMinutes));
+            OnPropertyChanged(nameof(WebcamMaxSwitchesPerHour));
+            OnPropertyChanged(nameof(UseWebcamRefinement));
         }
 
         private void UpdateSunTimes(double latitude, double longitude, string city = "n/a")

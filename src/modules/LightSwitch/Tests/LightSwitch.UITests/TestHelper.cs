@@ -498,5 +498,6 @@ namespace LightSwitch.UITests
 
             return string.Empty;
         }
+
     }
 }

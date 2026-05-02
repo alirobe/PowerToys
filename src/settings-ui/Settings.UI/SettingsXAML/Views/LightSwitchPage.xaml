@@ -88,6 +88,47 @@
                                 </tkcontrols:SettingsCard>
 
                                 <tkcontrols:SettingsCard
+                                    x:Name="WebcamRefinementCard"
+                                    x:Uid="LightSwitch_WebcamRefinementCard"
+                                    Visibility="Collapsed">
+                                    <CheckBox
+                                        AutomationProperties.AutomationId="UseWebcamRefinementCheckbox_LightSwitch"
+                                        IsChecked="{x:Bind ViewModel.UseWebcamRefinement, Mode=TwoWay}" />
+                                </tkcontrols:SettingsCard>
+                                <tkcontrols:SettingsCard
+                                    x:Name="WebcamThresholdCard"
+                                    x:Uid="LightSwitch_WebcamThresholdCard"
+                                    Visibility="Collapsed">
+                                    <NumberBox
+                                        AutomationProperties.AutomationId="WebcamThreshold_LightSwitch"
+                                        Maximum="255"
+                                        Minimum="0"
+                                        SpinButtonPlacementMode="Compact"
+                                        Value="{x:Bind ViewModel.WebcamAmbientLightThreshold, Mode=TwoWay}" />
+                                </tkcontrols:SettingsCard>
+                                <tkcontrols:SettingsCard
+                                    x:Name="WebcamCheckIntervalCard"
+                                    x:Uid="LightSwitch_WebcamCheckIntervalCard"
+                                    Visibility="Collapsed">
+                                    <NumberBox
+                                        AutomationProperties.AutomationId="WebcamCheckInterval_LightSwitch"
+                                        Maximum="60"
+                                        Minimum="1"
+                                        SpinButtonPlacementMode="Compact"
+                                        Value="{x:Bind ViewModel.WebcamCheckIntervalMinutes, Mode=TwoWay}" />
+                                </tkcontrols:SettingsCard>
+                                <tkcontrols:SettingsCard
+                                    x:Name="WebcamMaxSwitchesPerHourCard"
+                                    x:Uid="LightSwitch_WebcamMaxSwitchesPerHourCard"
+                                    Visibility="Collapsed">
+                                    <NumberBox
+                                        AutomationProperties.AutomationId="WebcamMaxSwitches_LightSwitch"
+                                        Maximum="10"
+                                        Minimum="1"
+                                        SpinButtonPlacementMode="Compact"
+                                        Value="{x:Bind ViewModel.WebcamMaxSwitchesPerHour, Mode=TwoWay}" />
+                                </tkcontrols:SettingsCard>
+                                <tkcontrols:SettingsCard
                                     x:Name="SunLocation_Card"
                                     x:Uid="LightSwitch_LocationSettingsCard"
                                     Visibility="Collapsed">
@@ -438,6 +479,7 @@
                 <VisualState x:Name="OffState" />
                 <VisualState x:Name="SunsetToSunriseState">
                     <VisualState.Setters>
+                        <Setter Target="WebcamRefinementCard.Visibility" Value="Visible" />
                         <Setter Target="SunLocation_Card.Visibility" Value="Visible" />
                         <Setter Target="SunOffset_Card.Visibility" Value="Visible" />
                         <Setter Target="NoScheduleCard.Visibility" Value="Collapsed" />

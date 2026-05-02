@@ -53,7 +53,6 @@ enum class ScheduleMode
     FixedHours,
     SunsetToSunrise,
     FollowNightLight,
-    // add more later
 };
 
 inline std::wstring ToString(ScheduleMode mode)
@@ -94,6 +93,10 @@ struct ModuleSettings
     int m_sunset_offset = 0;
     std::wstring m_latitude = L"0.0";
     std::wstring m_longitude = L"0.0";
+    int m_webcamAmbientLightThreshold = 80;
+    int m_webcamCheckIntervalMinutes = 5;
+    int m_webcamMaxSwitchesPerHour = 2;
+    bool m_useWebcamRefinement = false;
 } g_settings;
 
 class LightSwitchInterface : public PowertoyModuleIface
@@ -231,6 +234,35 @@ public:
             L"Your longitude in decimal degrees (e.g. -75.16).",
             g_settings.m_longitude);
 
+        settings.add_int_spinner(
+            L"webcamAmbientLightThreshold",
+            L"Ambient light threshold (0-255). Brightness below this value triggers dark mode.",
+            g_settings.m_webcamAmbientLightThreshold,
+            0,
+            255,
+            5);
+
+        settings.add_int_spinner(
+            L"webcamCheckIntervalMinutes",
+            L"Check interval in minutes for webcam ambient light capture.",
+            g_settings.m_webcamCheckIntervalMinutes,
+            1,
+            60,
+            1);
+
+        settings.add_int_spinner(
+            L"webcamMaxSwitchesPerHour",
+            L"Maximum theme switches per hour from webcam mode (anti-flapping).",
+            g_settings.m_webcamMaxSwitchesPerHour,
+            1,
+            10,
+            1);
+
+        settings.add_bool_toggle(
+            L"useWebcamRefinement",
+            L"Refine with webcam",
+            g_settings.m_useWebcamRefinement);
+
         // One-shot actions (buttons)
         settings.add_custom_action(
             L"forceLight",
@@ -350,6 +382,26 @@ public:
             if (auto v = values.get_string_value(L"longitude"))
             {
                 g_settings.m_longitude = *v;
+            }
+
+            if (auto v = values.get_int_value(L"webcamAmbientLightThreshold"))
+            {
+                g_settings.m_webcamAmbientLightThreshold = *v;
+            }
+
+            if (auto v = values.get_int_value(L"webcamCheckIntervalMinutes"))
+            {
+                g_settings.m_webcamCheckIntervalMinutes = *v;
+            }
+
+            if (auto v = values.get_int_value(L"webcamMaxSwitchesPerHour"))
+            {
+                g_settings.m_webcamMaxSwitchesPerHour = *v;
+            }
+
+            if (auto v = values.get_bool_value(L"useWebcamRefinement"))
+            {
+                g_settings.m_useWebcamRefinement = *v;
             }
 
             values.save_to_settings_file();
@@ -693,6 +745,15 @@ void LightSwitchInterface::init_settings()
             g_settings.m_latitude = *v;
         if (auto v = settings.get_string_value(L"longitude"))
             g_settings.m_longitude = *v;
+
+        if (auto v = settings.get_int_value(L"webcamAmbientLightThreshold"))
+            g_settings.m_webcamAmbientLightThreshold = *v;
+        if (auto v = settings.get_int_value(L"webcamCheckIntervalMinutes"))
+            g_settings.m_webcamCheckIntervalMinutes = *v;
+        if (auto v = settings.get_int_value(L"webcamMaxSwitchesPerHour"))
+            g_settings.m_webcamMaxSwitchesPerHour = *v;
+        if (auto v = settings.get_bool_value(L"useWebcamRefinement"))
+            g_settings.m_useWebcamRefinement = *v;
 
         Logger::info(L"[Light Switch] init_settings: loaded successfully");
     }

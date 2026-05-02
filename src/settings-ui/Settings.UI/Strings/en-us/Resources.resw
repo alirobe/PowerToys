@@ -5930,6 +5930,30 @@ Text uses the current drawing color.</value>
   <data name="LightSwitch_FollowNightLightCardMessage.Text" xml:space="preserve">
     <value>Following Night Light settings.</value>
   </data>
+  <data name="LightSwitch_WebcamRefinementCard.Header" xml:space="preserve">
+    <value>Refine with webcam</value>
+  </data>
+  <data name="LightSwitch_WebcamRefinementCard.Description" xml:space="preserve">
+    <value>Use the webcam to detect ambient light during daylight hours. If the room is too dark (e.g. curtains closed), override to dark mode.</value>
+  </data>
+  <data name="LightSwitch_WebcamThresholdCard.Header" xml:space="preserve">
+    <value>Ambient light threshold</value>
+  </data>
+  <data name="LightSwitch_WebcamThresholdCard.Description" xml:space="preserve">
+    <value>Average brightness below this value (0-255) triggers dark mode</value>
+  </data>
+  <data name="LightSwitch_WebcamCheckIntervalCard.Header" xml:space="preserve">
+    <value>Check interval (minutes)</value>
+  </data>
+  <data name="LightSwitch_WebcamCheckIntervalCard.Description" xml:space="preserve">
+    <value>How often to check the webcam for ambient light level</value>
+  </data>
+  <data name="LightSwitch_WebcamMaxSwitchesPerHourCard.Header" xml:space="preserve">
+    <value>Max switches per hour</value>
+  </data>
+  <data name="LightSwitch_WebcamMaxSwitchesPerHourCard.Description" xml:space="preserve">
+    <value>Limit theme switches to prevent rapid toggling (anti-flapping)</value>
+  </data>
   <data name="Shell_TopLevelWindowsAndLayouts.Content" xml:space="preserve">
     <value>Windowing &amp; Layouts</value>
   </data>

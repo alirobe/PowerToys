@@ -243,39 +243,131 @@ void LightSwitchStateManager::EvaluateAndApplyIfNeeded()
         shouldBeLight = ShouldBeLight(now, _state.effectiveLightMinutes, _state.effectiveDarkMinutes);
     }
 
+    // Webcam refinement gate: only active during daytime (shouldBeLight),
+    // only in SunsetToSunrise mode with useWebcamRefinement enabled.
+    // Webcam can only override light → dark (curtains closed, dark room).
+    // At night the webcam is never consulted (privacy + correctness).
+    if (_currentSettings.scheduleMode == ScheduleMode::SunsetToSunrise &&
+        _currentSettings.useWebcamRefinement &&
+        shouldBeLight)
+    {
+        int intervalMinutes = _currentSettings.webcamCheckIntervalMinutes;
+        if (intervalMinutes < 1)
+            intervalMinutes = 1;
+
+        bool needCheck = _state.lastWebcamCheckMinutes < 0;
+        if (!needCheck)
+        {
+            int elapsed = (now >= _state.lastWebcamCheckMinutes)
+                ? (now - _state.lastWebcamCheckMinutes)
+                : (1440 - _state.lastWebcamCheckMinutes + now);
+            needCheck = elapsed >= intervalMinutes;
+        }
+
+        if (needCheck)
+        {
+            _state.webcamAmbientLightLevel = CheckWebcamAmbientLight();
+            _state.lastWebcamCheckMinutes = now;
+        }
+
+        if (_state.webcamAmbientLightLevel >= 0 &&
+            _state.webcamAmbientLightLevel < _currentSettings.webcamAmbientLightThreshold)
+        {
+            shouldBeLight = false;
+            Logger::info(L"[LightSwitchStateManager] Webcam refinement: overriding to dark (level: {} < threshold: {})",
+                         _state.webcamAmbientLightLevel, _currentSettings.webcamAmbientLightThreshold);
+        }
+    }
+
     bool appsNeedsToChange = _currentSettings.changeApps && (_state.isAppsLightActive != shouldBeLight);
     bool systemNeedsToChange = _currentSettings.changeSystem && (_state.isSystemLightActive != shouldBeLight);
-
-    /* Logger::debug(
-        L"[LightSwitchStateManager] now = {:02d}:{:02d}, light boundary = {:02d}:{:02d} ({}), dark boundary = {:02d}:{:02d} ({})",
-        now / 60,
-        now % 60,
-        _state.effectiveLightMinutes / 60,
-        _state.effectiveLightMinutes % 60,
-        _state.effectiveLightMinutes,
-        _state.effectiveDarkMinutes / 60,
-        _state.effectiveDarkMinutes % 60,
-        _state.effectiveDarkMinutes); */
-
-    /* Logger::debug("should be light = {}, apps needs change = {}, system needs change = {}",
-                  shouldBeLight ? "true" : "false",
-                  appsNeedsToChange ? "true" : "false",
-                  systemNeedsToChange ? "true" : "false"); */
 
     // Only apply theme if there's a change or no override active
     if (!_state.isManualOverride && (appsNeedsToChange || systemNeedsToChange))
     {
+        if (_currentSettings.useWebcamRefinement &&
+            _currentSettings.scheduleMode == ScheduleMode::SunsetToSunrise &&
+            WouldExceedSwitchLimit(now))
+        {
+            Logger::info(L"[LightSwitchStateManager] Suppressing webcam switch due to rate limit (max {} per hour).",
+                         _currentSettings.webcamMaxSwitchesPerHour);
+            _state.lastTickMinutes = now;
+            return;
+        }
+
         Logger::info(L"[LightSwitchStateManager] Applying {} theme", shouldBeLight ? L"light" : L"dark");
         ApplyTheme(shouldBeLight);
 
         _state.isSystemLightActive = GetCurrentSystemTheme();
         _state.isAppsLightActive = GetCurrentAppsTheme();
 
-        // Notify PowerDisplay to apply display profile if configured
+        if (_currentSettings.useWebcamRefinement &&
+            _currentSettings.scheduleMode == ScheduleMode::SunsetToSunrise)
+        {
+            RecordWebcamSwitch(now);
+        }
+
         NotifyPowerDisplay(shouldBeLight);
     }
 
     _state.lastTickMinutes = now;
+}
+
+int LightSwitchStateManager::CheckWebcamAmbientLight()
+{
+    if (!_webcamCapturer)
+    {
+        _webcamCapturer = std::make_unique<WebcamAmbientLightCapturer>();
+    }
+
+    int luminance = _webcamCapturer->CaptureAmbientLight();
+    if (luminance >= 0)
+    {
+        Logger::info(L"[LightSwitchStateManager] Webcam ambient light level: {}", luminance);
+    }
+    else
+    {
+        Logger::warn(L"[LightSwitchStateManager] Webcam capture failed, reusing previous level.");
+    }
+    return luminance;
+}
+
+bool LightSwitchStateManager::WouldExceedSwitchLimit(int nowMinutes)
+{
+    int maxSwitches = LightSwitchSettings::settings().webcamMaxSwitchesPerHour;
+    if (maxSwitches <= 0)
+        return false;
+
+    if (_state.webcamSwitchCount < maxSwitches)
+        return false;
+
+    int oldestSwitch = _state.lastWebcamSwitchTimes[0];
+
+    if (oldestSwitch < 0)
+        return false;
+
+    int elapsed = (nowMinutes >= oldestSwitch)
+        ? (nowMinutes - oldestSwitch)
+        : (1440 - oldestSwitch + nowMinutes);
+
+    return elapsed < 60;
+}
+
+void LightSwitchStateManager::RecordWebcamSwitch(int nowMinutes)
+{
+    if (_state.webcamSwitchCount < 2)
+    {
+        _state.lastWebcamSwitchTimes[_state.webcamSwitchCount] = nowMinutes;
+        _state.webcamSwitchCount++;
+    }
+    else
+    {
+        _state.lastWebcamSwitchTimes[0] = _state.lastWebcamSwitchTimes[1];
+        _state.lastWebcamSwitchTimes[1] = nowMinutes;
+    }
+
+    Logger::info(L"[LightSwitchStateManager] Recorded webcam switch at minute {} (count: {})",
+                 nowMinutes, _state.webcamSwitchCount);
 }
 
 // Notify PowerDisplay module about theme change to apply display profiles

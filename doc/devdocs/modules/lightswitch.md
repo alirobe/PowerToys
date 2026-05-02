@@ -10,14 +10,18 @@
 
 ## Overview
 
-The **Light Switch** module lets users automatically transition between light and dark mode using a timed schedule or a keyboard shortcut.
+The **Light Switch** module lets users automatically transition between light and dark mode using a timed schedule, geolocation-based sunrise/sunset, Windows Night Light tracking, or a keyboard shortcut. In Sunset to Sunrise mode, webcam refinement can override to dark mode when a room is darker than expected (e.g. curtains closed).
 
 ## Features
 
 * Set custom times to start and stop dark mode.
 * Use geolocation to determine local sunrise and sunset times.
+* Follow Windows Night Light state to trigger theme changes.
+* In Sunset to Sunrise mode, optionally use the webcam to check room brightness during daylight and override to dark when the room is dim (curtains closed, dark weather).
 * Apply offsets in sunrise mode (e.g., 15 minutes before sunset).
 * Quickly toggle between modes with a keyboard shortcut (`Ctrl+Shift+Win+D` by default).
+* Anti-flapping bias (configurable) prevents excessive switching when using webcam refinement.
+* Integration with PowerDisplay for automatic monitor profile switching based on theme.
 * Choose whether theme changes apply to:
 
   * Apps only
@@ -40,7 +44,7 @@ The **Light Switch** module lets users automatically transition between light an
   handles updating the state based on the signals sent by LightSwitchService.
   
 * **SettingsXAML/LightSwitch**
-  Provides the settings UI for configuring schedules, syncing location, and customizing shortcuts.
+  Provides the settings UI for configuring schedules, syncing location, webcam refinement settings, PowerDisplay profile integration, and customizing shortcuts.
 
 * **Settings.UI/ViewModels/LightSwitchViewModel.cs**
   Handles updates to the settings file and communicates changes to the front end.
@@ -53,21 +57,25 @@ The **Light Switch** module lets users automatically transition between light an
 1. User configures settings in the UI (default: manual mode, light mode from 06:00–18:00).
 2. Every minute, the service checks the time.
 
-   * If it’s not a threshold, the service sleeps until the next minute.
-   * If it matches a threshold, the service applies the theme based on settings and returns to sleep.
+   * For time-based modes (Fixed Hours, Sunset to Sunrise), if it matches a threshold, the service applies the theme and returns to sleep.
+   * For Night Light mode, a registry observer watches the Night Light key and triggers theme changes reactively.
+   * For Sunset to Sunrise mode with webcam refinement enabled, the service checks the webcam during daylight hours at configurable intervals. If the room luminance is below threshold, it overrides to dark mode (e.g. curtains closed). The webcam is never accessed at night, preserving both privacy and correctness.
 3. At **midnight**, when in *Sunrise to Sunset* mode, the service updates daily sunrise and sunset times.
 4. If the machine was asleep during a scheduled event, the service applies the correct settings at the next check.
+5. For webcam refinement, an anti-flapping mechanism prevents more than a configurable number of switches per hour (default: 2).
 
 ## User Interface
 
-The module’s settings are exposed in the PowerToys Settings UI. Options include:
+The module's settings are exposed in the PowerToys Settings UI. Options include:
 
 * Shortcut customization
-* Mode selection (Manual or Sunrise to Sunset)
+* Mode selection (Off, Fixed Hours, Sunset to Sunrise, Follow Night Light)
 * Manual start/stop times (manual mode only)
 * Automatic sunrise/sunset calculation (location-based)
 * Time offsets (sunrise mode)
+* Webcam refinement (Sunset to Sunrise mode): ambient light threshold (0-255), check interval (minutes, default 5), max switches per hour (anti-flapping, default 2)
 * Target scope (system, apps, or both)
+* PowerDisplay profile integration (automatically apply monitor profiles with theme changes)
 
 ## Development Environment Setup
 

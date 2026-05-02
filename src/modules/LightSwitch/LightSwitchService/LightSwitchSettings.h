@@ -21,7 +21,6 @@ enum class ScheduleMode
     FixedHours,
     SunsetToSunrise,
     FollowNightLight,
-    // Add more in the future
 };
 
 inline std::wstring ToString(ScheduleMode mode)
@@ -72,6 +71,11 @@ struct LightSwitchConfig
     bool enableLightModeProfile = false;
     std::wstring darkModeProfile = L"";
     std::wstring lightModeProfile = L"";
+
+    int webcamAmbientLightThreshold = 80;
+    int webcamCheckIntervalMinutes = 5;
+    int webcamMaxSwitchesPerHour = 2;
+    bool useWebcamRefinement = false;
 };
 
 class LightSwitchSettings

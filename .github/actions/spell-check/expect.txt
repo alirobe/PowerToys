@@ -44,6 +44,7 @@ ALLVIEW
 ALPHATYPE
 altkey
 amr
+ambient
 ANDSCANS
 animatedvisuals
 Animnate
@@ -181,6 +182,7 @@ Canvascustomlayout
 CAPTUREBLT
 CAPTURECHANGED
 CARETBLINKING
+capturer
 carlos
 Carlseibert
 caub
@@ -569,6 +571,7 @@ findmymouse
 FIXEDFILEINFO
 FIXEDSYS
 flac
+flapping
 flyouts
 fmtid
 FOF
@@ -979,6 +982,7 @@ lstrlen
 LTEXT
 LTRREADING
 luid
+luminance
 lusrmgr
 LWA
 LWIN
@@ -1234,6 +1238,7 @@ NULLCURSOR
 nullonfailure
 nullref
 numberbox
+NV12
 nwc
 ocr
 Ocrsettings
@@ -2038,6 +2043,7 @@ wdm
 wdp
 wdupenv
 webbrowsers
+webcam
 webdev
 webpage
 websites

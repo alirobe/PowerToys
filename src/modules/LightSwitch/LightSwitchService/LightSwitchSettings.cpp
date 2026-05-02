@@ -293,6 +293,50 @@ void LightSwitchSettings::LoadSettings()
         {
             Trace::LightSwitch::ThemeTargetChanged(m_settings.changeApps, m_settings.changeSystem);
         }
+
+        // WebcamAmbientLightThreshold
+        if (const auto jsonVal = values.get_int_value(L"webcamAmbientLightThreshold"))
+        {
+            auto val = *jsonVal;
+            if (m_settings.webcamAmbientLightThreshold != val)
+            {
+                m_settings.webcamAmbientLightThreshold = val;
+                NotifyObservers(SettingId::WebcamAmbientLightThreshold);
+            }
+        }
+
+        // WebcamCheckIntervalMinutes
+        if (const auto jsonVal = values.get_int_value(L"webcamCheckIntervalMinutes"))
+        {
+            auto val = *jsonVal;
+            if (m_settings.webcamCheckIntervalMinutes != val)
+            {
+                m_settings.webcamCheckIntervalMinutes = val;
+                NotifyObservers(SettingId::WebcamCheckIntervalMinutes);
+            }
+        }
+
+        // WebcamMaxSwitchesPerHour
+        if (const auto jsonVal = values.get_int_value(L"webcamMaxSwitchesPerHour"))
+        {
+            auto val = *jsonVal;
+            if (m_settings.webcamMaxSwitchesPerHour != val)
+            {
+                m_settings.webcamMaxSwitchesPerHour = val;
+                NotifyObservers(SettingId::WebcamMaxSwitchesPerHour);
+            }
+        }
+
+        // UseWebcamRefinement
+        if (const auto jsonVal = values.get_bool_value(L"useWebcamRefinement"))
+        {
+            auto val = *jsonVal;
+            if (m_settings.useWebcamRefinement != val)
+            {
+                m_settings.useWebcamRefinement = val;
+                NotifyObservers(SettingId::UseWebcamRefinement);
+            }
+        }
     }
     catch (...)
     {

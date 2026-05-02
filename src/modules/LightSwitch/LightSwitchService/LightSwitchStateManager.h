@@ -1,5 +1,6 @@
 #pragma once
 #include "LightSwitchSettings.h"
+#include "WebcamAmbientLightCapturer.h"
 #include <optional>
 
 // Represents runtime-only information (not saved in settings.json)
@@ -16,6 +17,12 @@ struct LightSwitchState
     // Derived, runtime-resolved times
     int effectiveLightMinutes = 0; // the boundary we actually act on
     int effectiveDarkMinutes = 0; // includes offsets if needed
+
+    // Webcam ambient light state
+    int lastWebcamCheckMinutes = -1;
+    int lastWebcamSwitchTimes[2] = { -1, -1 };
+    int webcamSwitchCount = 0;
+    int webcamAmbientLightLevel = -1;
 };
 
 // The controller that reacts to settings changes, time ticks, and manual overrides.
@@ -45,10 +52,15 @@ public:
 private:
     LightSwitchState _state;
     std::mutex _stateMutex;
+    std::unique_ptr<WebcamAmbientLightCapturer> _webcamCapturer;
 
     void EvaluateAndApplyIfNeeded();
     bool CoordinatesAreValid(const std::wstring& lat, const std::wstring& lon);
+    int CheckWebcamAmbientLight();
 
     // Notify PowerDisplay module about theme change to apply display profiles
     void NotifyPowerDisplay(bool isLight);
+
+    bool WouldExceedSwitchLimit(int nowMinutes);
+    void RecordWebcamSwitch(int nowMinutes);
 };
